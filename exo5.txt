@@ -1,0 +1,42 @@
+terraform {
+  required_providers {
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.4"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
+  }
+}
+
+provider "local" {}
+provider "random" {}
+
+# Variable classique
+variable "testTerra" {
+  description = "Nom du projet ou de la personne"
+  type        = string
+  default     = "Projet_Terraform"
+}
+
+# Génération d'un suffixe aléatoire
+resource "random_string" "suffixe" {
+  length  = 5
+  upper   = false
+  special = false
+}
+
+# Fichier avec suffixe aléatoire
+resource "local_file" "message_random" {
+  filename = "${path.module}/message_${random_string.suffixe.result}.txt"
+  content  = "Bonjour depuis ${var.testTerra} ! (fichier avec suffixe aléatoire : ${random_string.suffixe.result})"
+
+}
+
+# Output du fichier
+output "fichier_genere" {
+  value       = local_file.message_random.filename
+  description = "Nom du fichier généré avec suffixe aléatoire"
+}

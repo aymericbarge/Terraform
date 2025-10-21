@@ -1,0 +1,33 @@
+terraform {
+  required_providers {
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.4"
+    }
+  }
+}
+
+provider "local" {}
+
+# Déclaration de la variable avec une liste de serveurs
+variable "servers" {
+  description = "Liste des serveurs à créer"
+  type        = list(string)
+  default     = ["srv-web", "srv-db", "srv-backup"]
+}
+
+# Création d'un fichier par serveur avec une boucle for_each
+resource "local_file" "serveur_files" {
+  for_each = toset(var.servers)
+
+  filename = "${path.module}/${each.key}.txt"
+  content  = <<EOT
+Serveur : ${each.key}
+EOT
+}
+
+# Output affichant le chemin du fichier correspondant à srv-db
+output "fichier_srv_db" {
+  value       = local_file.serveur_files["srv-db"].filename
+  description = "Chemin du fichier correspondant au serveur srv-db"
+}

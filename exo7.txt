@@ -1,0 +1,29 @@
+terraform {
+  required_providers {
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.4"
+    }
+  }
+}
+
+provider "local" {}
+
+# Variable d'environnement avec valeur par défaut "dev"
+variable "env" {
+  description = "Environnement actif (ex: dev, prod)"
+  type        = string
+  default     = "dev"
+}
+
+# Fichier nommé selon l'environnement
+resource "local_file" "config_file" {
+  filename = "${path.module}/config_${var.env}.txt"
+  content  = "Environnement actif : ${var.env}"
+}
+
+# Output du nom du fichier généré
+output "config_file_path" {
+  value       = local_file.config_file.filename
+  description = "Chemin du fichier de configuration généré pour l'environnement"
+}

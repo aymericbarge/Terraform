@@ -1,0 +1,23 @@
+terraform {
+  required_providers {
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.4"
+    }
+  }
+}
+
+provider "local" {}
+
+# Déclaration d'une variable de type liste
+variable "serveurs" {
+  description = "Liste des noms de serveurs ou éléments"
+  type        = list(string)
+  default     = ["serveur1", "serveur2", "serveur3"]
+}
+
+# Output qui affiche uniquement le premier élément
+output "premier_serveur" {
+  value       = var.serveurs[0]
+  description = "Affiche le premier élément de la liste"
+}
