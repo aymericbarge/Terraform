@@ -1,0 +1,29 @@
+terraform {
+  required_providers {
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.4"
+    }
+  }
+}
+
+provider "local" {}
+
+# Déclaration d'une variable
+variable "nom_projet" {
+  description = "Nom d'une personne ou d'un projet"
+  type        = string
+  default     = "Projet_Terraform"
+}
+
+# Ressource qui crée un fichier texte avec la variable
+resource "local_file" "message" {
+  filename = "${path.module}/message_variable.txt"
+  content  = "Bonjour depuis ${var.nom_projet} !"
+}
+
+# Afficher la variable en sortie
+output "nom_du_projet" {
+  value = var.nom_projet
+  description = "Affiche le nom du projet défini dans la variable"
+}
