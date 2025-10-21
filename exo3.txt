@@ -1,0 +1,41 @@
+terraform {
+  required_providers {
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.4"
+    }
+  }
+}
+
+provider "local" {}
+
+# Variable du projet
+variable "testTerra" {
+  description = "Nom d'une personne ou d'un projet"
+  type        = string
+  default     = "Projet_Terraform"
+}
+
+# Premier fichier
+resource "local_file" "message1" {
+  filename = "${path.module}/message1.txt"
+  content  = "Bonjour depuis ${var.testTerra} !"
+}
+
+# Deuxième fichier qui dépend du premier
+resource "local_file" "message2" {
+  filename = "${path.module}/message2.txt"
+  content  = "Ce fichier fait référence à ${local_file.message1.filename} créé juste avant."
+
+  # On force Terraform à créer message1 avant message2
+  depends_on = [local_file.message1]
+}
+
+# Affichage final
+output "fichiers_crees" {
+  value = [
+    local_file.message1.filename,
+    local_file.message2.filename
+  ]
+  description = "Liste des fichiers créés"
+}
